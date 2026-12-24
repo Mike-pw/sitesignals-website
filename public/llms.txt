@@ -1,0 +1,20 @@
+# sitesignals
+
+> Ask your AI agent what Google knows about your site. An MCP server for Google Search Console, Google Analytics 4, Gmail Postmaster Tools, the Chrome UX Report (CrUX) and PageSpeed Insights, run in your own Cloudflare account or locally over stdio.
+
+sitesignals is open source (MIT) and self-hosted: one person per deployment, signed in with GitHub. It reads, and the only change it can make by default is submitting a sitemap, after a confirmation. It is not affiliated with or endorsed by Google.
+
+## Pages
+
+- [Home](https://sitesignals.app/): the four questions it answers, how it works, and what it cannot tell you
+- [Get started](https://sitesignals.app/get-started/): the four setup steps (Google, Deploy, Sign-in, Connect), running it on your own computer, and keeping it up to date
+- [Connect your client](https://sitesignals.app/connect/): settings for Claude, Claude Code, Cursor and Codex
+- [Capabilities](https://sitesignals.app/capabilities/): every tool, its fields, and Google's limits and quotas
+- [Security and privacy](https://sitesignals.app/security/): what is stored and where, who can sign in, what it can change, and how to remove it
+- [FAQ](https://sitesignals.app/faq/): cost, supported AI agents, teams, and what it cannot do
+- [Google's docs](https://sitesignals.app/google-docs/): Google's own reference pages for each product it reads
+
+## Source
+
+- [GitHub repository](https://github.com/Performant-Web/sitesignals): the code and the README, which is the specification
+- [npm package](https://www.npmjs.com/package/sitesignals): `npx -y sitesignals`
