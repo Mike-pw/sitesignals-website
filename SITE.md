@@ -11,7 +11,8 @@ The website for [sitesignals](https://github.com/Performant-Web/sitesignals), an
 - **The plan:** [sitesignals#19](https://github.com/Performant-Web/sitesignals/issues/19).
 - **The copy:** `docs/site/*.md` in the sitesignals repo, one file per page. Home, Get started, Connect, Security and FAQ were carried over from it.
 - **Product facts:** the sitesignals `README.md`. Where the copy and the README disagreed, the README won: the command is `npx -y sitesignals` (it is on npm), the Gmail question is on (the `postmaster` module), and `GOOGLE_API_KEY` is only for Chrome's real-user data.
-- **Capabilities** (`content/capabilities.mdoc`) is a snapshot, made from the README's Modules section and the tools' own fields at sitesignals 0.2.0. It does not update itself. After a tool changes, make it again; don't edit it by hand.
+- **Capabilities** (`content/capabilities.mdoc`) is a snapshot, made from the README's Modules section and the tools' own fields at sitesignals 0.2.0. It does not update itself, and the script that made it is not in this repo (Carapace has no site-owned place for one): it read `README.md` and `dist/core` from a checkout of sitesignals, turned the README's tables into table blocks, and wrote the "On this page" list and each "Jump to a tool" line from the headings. After a tool changes, make the page again the same way; don't edit it by hand.
+- **Long pages** (Capabilities, Get started) open with an "On this page" list of links to their headings. Add a heading there, add it to the list.
 - **Google's docs** (`content/google-docs.mdoc`): every link was opened on 2026-12-24. Open any new one before adding it.
 
 ## Design
