@@ -1,5 +1,6 @@
 {
   "name": "sitesignals",
+  "url": "https://sitesignals.app",
   "setup": false,
   "nav": [
     { "label": "Home", "href": "/" },
