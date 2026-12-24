@@ -108,3 +108,72 @@ td:last-child {
     font-weight: 600;
   }
 }
+
+/*
+ * "On this page": an aside block whose links all point at headings on the same page.
+ * On a narrow screen it is a short list under the intro. On a wide one it sits in the right
+ * margin and stays in view while the page scrolls. No script: where the browser can do it
+ * (scroll-target-group, Chrome and Edge 140 on), the link for the part being read is marked.
+ */
+.prose > aside:has(a[href^='#']) {
+  border-left: 0;
+  padding: 0;
+  color: var(--text);
+  scroll-target-group: auto;
+}
+
+.prose > aside:has(a[href^='#']) ul ul {
+  display: none;
+}
+
+@media (min-width: 82rem) {
+  .prose > aside:has(a[href^='#']) {
+    float: right;
+    position: sticky;
+    top: 5.5rem;
+    width: 15rem;
+    max-height: calc(100vh - 7rem);
+    margin: 0 -18rem 0 0;
+    overflow-y: auto;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .prose > aside:has(a[href^='#']) ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prose > aside:has(a[href^='#']) ul ul {
+    display: block;
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  .prose > aside:has(a[href^='#']) li {
+    margin: 0;
+  }
+
+  .prose > aside:has(a[href^='#']) a {
+    display: block;
+    padding: 0.2rem 0 0.2rem 0.75rem;
+    border-left: 2px solid var(--line);
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .prose > aside:has(a[href^='#']) ul ul a {
+    padding-left: 1.5rem;
+  }
+
+  .prose > aside:has(a[href^='#']) a:hover {
+    color: var(--text);
+  }
+}
+
+/* A rule of its own: a browser that does not know :target-current drops only this. */
+.prose > aside a:target-current {
+  border-left-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
