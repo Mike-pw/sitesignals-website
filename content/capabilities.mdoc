@@ -9,6 +9,14 @@ Every tool your AI agent gets, what it reads, and where Google sets a limit. You
 
 Google's own reference for each product is in [Google's docs](/google-docs/).
 
+**On this page**
+
+- [Search Console](#search-console): what it reads and Google's limits, then [every field](#search-console-every-field)
+- [Google Analytics](#google-analytics): what it reads and Google's limits, then [every field](#google-analytics-every-field)
+- [Email (Gmail Postmaster Tools)](#email-gmail-postmaster-tools): what it reads and Google's limits, then [every field](#email-gmail-postmaster-tools-every-field)
+- [Real-user speed (CrUX)](#real-user-speed-crux): what it reads and Google's limits, then [every field](#real-user-speed-crux-every-field)
+- [PageSpeed (Lighthouse)](#pagespeed-lighthouse): what it reads and Google's limits, then [every field](#pagespeed-lighthouse-every-field)
+
 ## Search Console
 
 **Answers:** Which searches bring people to our site, and what's rising or falling?
@@ -63,6 +71,8 @@ Values (a dimension, a search type, an operator, a scope) are sent exactly as gi
 **Limits,** also in the tool descriptions so the agent knows them: about 16 months of data, the newest two days usually incomplete, rare queries withheld, hourly data for about the last ten days, about 2,000 URL inspections a day per property, and no "Request indexing" (that button exists only in Search Console itself). The AI Overviews and AI Mode figures (`scope: "generativeAi"`, from 2026-05-18) are clicks, impressions and CTR as one total per row: no position and no breakdown by query. Branded against non-branded starts 2026-02-21, and only for eligible top-level properties.
 
 ### Search Console: every field
+
+Jump to a tool: [`sites`](#sites), [`search_analytics`](#search_analytics), [`compare_periods`](#compare_periods), [`page_history`](#page_history), [`top_movers`](#top_movers), [`inspect_url`](#inspect_url), [`sitemaps_list`](#sitemaps_list), [`sitemaps_submit`](#sitemaps_submit), [`sitemaps_delete`](#sitemaps_delete)
 
 #### sites
 
@@ -417,6 +427,8 @@ Google has [its own Analytics MCP server](https://github.com/googleanalytics/goo
 
 ### Google Analytics: every field
 
+Jump to a tool: [`ga4_properties`](#ga4_properties), [`ga4_run_report`](#ga4_run_report), [`ga4_run_realtime_report`](#ga4_run_realtime_report), [`ga4_check_compatibility`](#ga4_check_compatibility), [`ga4_metadata`](#ga4_metadata), [`ga4_key_events`](#ga4_key_events)
+
 #### ga4_properties
 
 It takes no fields.
@@ -651,6 +663,8 @@ The last two take `domain` (`domains/example.com`, as `postmaster_domains` lists
 
 ### Email (Gmail Postmaster Tools): every field
 
+Jump to a tool: [`postmaster_domains`](#postmaster_domains), [`postmaster_query_stats`](#postmaster_query_stats), [`postmaster_compliance_status`](#postmaster_compliance_status)
+
 #### postmaster_domains
 
 It takes no fields.
@@ -733,6 +747,8 @@ Both take `origin` or `url` (one of the two), `formFactor`, `metrics` and `field
 **Limits:** 150 queries a minute per Cloud project. Google has data only for pages and sites with enough Chrome traffic; for others it answers "not found", and the whole origin often has data where one page does not.
 
 ### Real-user speed (CrUX): every field
+
+Jump to a tool: [`crux_query`](#crux_query), [`crux_history`](#crux_history)
 
 #### crux_query
 

@@ -68,12 +68,43 @@ h4 {
   margin-top: 0;
 }
 
-/* A long field name wraps inside its cell, so a table never runs wider than the page. */
-th,
-td {
+/*
+ * A table never runs wider than the page. Only its last column, the one with sentences, may
+ * break a long word. The others keep their words whole: letting every cell break anywhere
+ * squeezes the narrow columns down to a few letters.
+ */
+td:last-child {
   overflow-wrap: anywhere;
 }
 
-td code {
-  white-space: normal;
+/* On a phone there is no room for columns: each row becomes a short stack, its first cell in bold. */
+@media (max-width: 40rem) {
+  table,
+  tbody,
+  tr,
+  td {
+    display: block;
+  }
+
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  tr {
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  td {
+    padding: 0.1rem 0;
+    border: 0;
+  }
+
+  td:first-child {
+    font-weight: 600;
+  }
 }
