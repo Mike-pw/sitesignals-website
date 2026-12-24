@@ -62,3 +62,18 @@ h4 {
   border-radius: 50%;
   background: var(--accent);
 }
+
+/* A band's first heading sits at the top of the band, not 2.2em below it. */
+.section > h2:first-child {
+  margin-top: 0;
+}
+
+/* A long field name wraps inside its cell, so a table never runs wider than the page. */
+th,
+td {
+  overflow-wrap: anywhere;
+}
+
+td code {
+  white-space: normal;
+}
