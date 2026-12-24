@@ -15,12 +15,13 @@ Four steps, about 15 minutes, once. DNS can add a wait.
 - [Step 3: Sign-in](#step-3-sign-in)
 - [Step 4: Connect](#step-4-connect)
 - [Run it on your own computer](#run-it-on-your-own-computer)
+- [Keeping it up to date](#keeping-it-up-to-date)
 - [If something goes wrong](#if-something-goes-wrong)
 
 ## Before you start
 
 - **Your site in Search Console,** already verified. If it is not: [add it](https://support.google.com/webmasters/answer/34592), then [verify it](https://support.google.com/webmasters/answer/9008080).
-- **Access to your site's DNS,** to add one record.
+- **Access to your site's DNS,** to add one record. You need it even if your site is already verified in Search Console: your server's Google identity has to be verified itself. The one record covers Search Console and the Gmail question.
 - **A [Cloudflare account](https://dash.cloudflare.com/sign-up).** The free plan is enough.
 - **A [GitHub account](https://github.com/signup).** You will sign in to your server with it.
 - **For the Analytics question:** permission to add users to your Google Analytics property.
@@ -77,6 +78,18 @@ Cloudflare asks to connect your GitHub account, then shows a form. Fill in three
 
 Leave the rest as it is, and leave **Protect with Cloudflare Access** off: AI agents cannot get past it.
 
+{% details summary="From a terminal instead: one command" %}
+Where you have [Node.js](https://nodejs.org/) 22 or newer and the key file, sign in to Cloudflare once with `npx wrangler login`, then run this with your own GitHub username and the path of your key file:
+
+```
+npx -y sitesignals deploy --login <GitHub username> --key path/to/sitesignals-key.json
+```
+
+It uploads the server to your Cloudflare account with the key and the username as secrets, without showing the key, and prints your server's address. There is no copy of the repository to keep, and the same command updates it later. Then go on with step 3; its two values are set with the two commands it prints.
+
+This route is new in version 0.3.0 and has had less testing than the button. Use it on your own computer: from Cloud Shell it is untested.
+{% /details %}
+
 Create and deploy. When it finishes, delete `sitesignals-key.json` from your computer, and from Cloud Shell with `rm sitesignals-key.json`.
 
 ## Step 3: Sign-in
@@ -109,6 +122,16 @@ Nothing hosted, for an agent that runs on the same computer. You need [Node.js](
 1. Add sitesignals to your agent's settings: see [Connect your client](/connect/#on-your-own-computer).
 
 On Windows, run the step 1 command in Cloud Shell.
+
+## Keeping it up to date
+
+**If you deployed from a terminal:** run this. It uploads the newest version and leaves your secrets as they are.
+
+```
+npx -y sitesignals@latest deploy
+```
+
+**If you used the Deploy button:** the button made a copy of the code in your GitHub account, and the copy is updated with `git`. The steps are in [the README](https://github.com/Performant-Web/sitesignals#keeping-it-up-to-date).
 
 ## If something goes wrong
 
