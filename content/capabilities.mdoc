@@ -1,0 +1,869 @@
+---
+title: "What sitesignals can read: every tool and its limits"
+description: "Every sitesignals tool for Search Console, Google Analytics, Gmail, CrUX and PageSpeed: what it reads, its fields, and Google's limits."
+---
+
+# Capabilities
+
+Every tool your AI agent gets, what it reads, and where Google sets a limit. You never need to know these names: ask in your own words, and your agent picks the tool.
+
+Google's own reference for each product is in [Google's docs](/google-docs/).
+
+## Search Console
+
+**Answers:** Which searches bring people to our site, and what's rising or falling?
+
+Reads the Search Console properties the service account is an owner or user of, and refuses any other.
+
+- **APIs:** Search Console API, and Site Verification API for the setup command. Step 1 turns both on.
+- **Access:** step 1 makes the service account an owner of the property. By hand: the property's Settings, Users and permissions, the service account's email as **Restricted**, which can read everything but cannot submit a sitemap.
+- **Google's reference:** [Search Console API](https://developers.google.com/webmaster-tools/v1/api_reference_index).
+
+Every tool but `sites` and `access` takes `siteUrl`, written as `sites` lists it:
+
+{% table %}
+- Tool
+- What it does
+---
+- `sites`
+- The properties this deployment can read, and its permission on each
+---
+- `search_analytics`
+- Clicks, impressions, CTR and position by date, hour, query, page, country, device, search appearance or branded against non-branded; for web, image, video, news, Discover, Google News and multimodal (Lens, Circle to Search); overall or only from AI Overviews and AI Mode (`scope`); with filters, multi-value filter lists and paging
+---
+- `compare_periods`
+- Two periods side by side, with the change per row
+---
+- `page_history`
+- One page day by day, with its totals and top queries
+---
+- `top_movers`
+- The pages or queries that gained and lost the most
+---
+- `inspect_url`
+- Index status, canonical, last crawl and rich results of one URL
+---
+- `sitemaps_list`
+- The submitted sitemaps and their status
+---
+- `sitemaps_submit`
+- Submits a sitemap. Refused without `confirm: true`
+---
+- `sitemaps_delete`
+- Removes a sitemap from the list. Off unless `ALLOW_WRITES=true`
+---
+- `access`
+- What this deployment can read right now, per module, and the exact step (which email, on which page) where it can read nothing
+{% /table %}
+
+The tools that are one API method (`search_analytics`, `inspect_url`, `sitemaps_list`) take that method's own fields, and also `fields`, Google's [partial response](https://developers.google.com/webmaster-tools/v1/how-tos/performance#partial): the agent names the parts of the answer it wants, for example `rows(keys,clicks)`, and only those come back. `compare_periods`, `page_history` and `top_movers` are a few `search_analytics` calls joined.
+
+Values (a dimension, a search type, an operator, a scope) are sent exactly as given and are not checked against a list, so one Google adds later works without a new version; Google's own error says when one is wrong.
+
+**Limits,** also in the tool descriptions so the agent knows them: about 16 months of data, the newest two days usually incomplete, rare queries withheld, hourly data for about the last ten days, about 2,000 URL inspections a day per property, and no "Request indexing" (that button exists only in Search Console itself). The AI Overviews and AI Mode figures (`scope: "generativeAi"`, from 2026-05-18) are clicks, impressions and CTR as one total per row: no position and no breakdown by query. Branded against non-branded starts 2026-02-21, and only for eligible top-level properties.
+
+### Search Console: every field
+
+#### sites
+
+It takes no fields.
+
+#### search_analytics
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `siteUrl`
+- string, required
+- The property, exactly as the sites tool lists it: sc-domain:example.com or https://example.com/.
+---
+- `startDate`
+- string
+- First day, YYYY-MM-DD (Pacific time, as Search Console counts days).
+---
+- `endDate`
+- string
+- Last day, YYYY-MM-DD, included.
+---
+- `dimensions`
+- array
+- Group by these, in this order. Leave out for one row of totals. Known values: date, hour, query, page, country, device, searchAppearance, brandedClassification; a newer one from Google's reference is passed through.
+---
+- `type`
+- string
+- Which search results. Default web. Known values: web, image, video, news, discover, googleNews, webMultimodal; a newer one from Google's reference is passed through.
+---
+- `searchType`
+- string
+- The older name of type. type is filled with web only when both are left out.
+---
+- `scope`
+- string
+- Within type: overall (Google's default) or generativeAi, the clicks and impressions from AI Overviews and AI Mode as one figure, for web, webMultimodal and discover, with no position. Known values: overall, generativeAi; a newer one from Google's reference is passed through.
+---
+- `dimensionFilterGroups`
+- array
+- Filters. Every filter and filter list in a group must match. A group has filters, filterLists or both.
+---
+- `aggregationType`
+- string
+- auto (default), byPage or byProperty. byProperty cannot be combined with the page dimension or a page filter. Known values: auto, byPage, byProperty, byNewsShowcasePanel; a newer one from Google's reference is passed through.
+---
+- `rowLimit`
+- integer
+- Rows to return. Default 1000.
+---
+- `startRow`
+- integer
+- Zero-based row to start from, for paging.
+---
+- `dataState`
+- string
+- final (default) leaves out days still being counted; all includes them; hourly_all is needed for the hour dimension. Known values: final, all, hourly_all; a newer one from Google's reference is passed through.
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example rows(keys,clicks). Left out: everything.
+{% /table %}
+
+#### compare_periods
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `siteUrl`
+- string, required
+- The property, exactly as the sites tool lists it: sc-domain:example.com or https://example.com/.
+---
+- `dimensions`
+- array
+- What each row is: any dimension of search_analytics but date and hour. Default ["query"].
+---
+- `startDate`
+- string
+- First day of the period, YYYY-MM-DD.
+---
+- `endDate`
+- string
+- Last day of the period, YYYY-MM-DD, included.
+---
+- `compareStartDate`
+- string
+- First day of the period to compare with. Give both compare dates or neither.
+---
+- `compareEndDate`
+- string
+- Last day of the period to compare with, included.
+---
+- `type`
+- string
+- Which search results, as in search_analytics. Default web.
+---
+- `searchType`
+- string
+- The older name of type, as in search_analytics.
+---
+- `scope`
+- string
+- overall or generativeAi, as in search_analytics.
+---
+- `dimensionFilterGroups`
+- array
+- Filters, as in search_analytics, for example [{"filters":[{"dimension":"page","operator":"contains","expression":"/blog/"}]}].
+---
+- `aggregationType`
+- string
+- How rows are added up, as in search_analytics. Default auto.
+---
+- `rowLimit`
+- integer
+- Rows to read from each period. Default 250.
+---
+- `dataState`
+- string
+- Whether days still being counted are included, as in search_analytics. Default final.
+{% /table %}
+
+#### page_history
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `siteUrl`
+- string, required
+- The property, exactly as the sites tool lists it: sc-domain:example.com or https://example.com/.
+---
+- `page`
+- string, required
+- The full URL of the page, as Search Console reports it.
+---
+- `startDate`
+- string
+- First day, YYYY-MM-DD.
+---
+- `endDate`
+- string
+- Last day, YYYY-MM-DD, included.
+---
+- `queries`
+- integer
+- How many of the page's top queries to include. Default 10; 0 for none.
+---
+- `type`
+- string
+- Which search results, as in search_analytics. Default web.
+---
+- `searchType`
+- string
+- The older name of type, as in search_analytics.
+---
+- `scope`
+- string
+- overall or generativeAi, as in search_analytics.
+---
+- `dataState`
+- string
+- Whether days still being counted are included, as in search_analytics. Default final.
+{% /table %}
+
+#### top_movers
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `siteUrl`
+- string, required
+- The property, exactly as the sites tool lists it: sc-domain:example.com or https://example.com/.
+---
+- `dimension`
+- string
+- What moved: any dimension of search_analytics but date and hour. Default page.
+---
+- `days`
+- integer
+- Length of each period in days. Default 7.
+---
+- `endDate`
+- string
+- Last day of the newer period, YYYY-MM-DD. Default two days ago.
+---
+- `metric`
+- string
+- What to rank the change by. Default clicks.
+---
+- `limit`
+- integer
+- How many gainers and how many losers. Default 10.
+---
+- `type`
+- string
+- Which search results, as in search_analytics. Default web.
+---
+- `searchType`
+- string
+- The older name of type, as in search_analytics.
+---
+- `scope`
+- string
+- overall or generativeAi, as in search_analytics.
+---
+- `dimensionFilterGroups`
+- array
+- Filters, as in search_analytics, for example [{"filters":[{"dimension":"page","operator":"contains","expression":"/blog/"}]}].
+---
+- `rowLimit`
+- integer
+- Rows to read from each period. Default 1000.
+---
+- `dataState`
+- string
+- Whether days still being counted are included, as in search_analytics. Default final.
+{% /table %}
+
+#### inspect_url
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `siteUrl`
+- string, required
+- The property, exactly as the sites tool lists it: sc-domain:example.com or https://example.com/.
+---
+- `inspectionUrl`
+- string, required
+- The full URL to inspect. It must belong to the property.
+---
+- `languageCode`
+- string
+- Language of the messages in the answer, as BCP-47 (default en-US).
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example rows(keys,clicks). Left out: everything.
+{% /table %}
+
+#### sitemaps_list
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `siteUrl`
+- string, required
+- The property, exactly as the sites tool lists it: sc-domain:example.com or https://example.com/.
+---
+- `sitemapIndex`
+- string
+- The URL of a sitemap index, to list only the sitemaps inside it.
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example rows(keys,clicks). Left out: everything.
+{% /table %}
+
+#### sitemaps_submit
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `siteUrl`
+- string, required
+- The property, exactly as the sites tool lists it: sc-domain:example.com or https://example.com/.
+---
+- `feedpath`
+- string, required
+- The full URL of the sitemap to submit.
+---
+- `confirm`
+- boolean
+- Must be true for the submission to happen. Ask the person first.
+{% /table %}
+
+#### sitemaps_delete
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `siteUrl`
+- string, required
+- The property, exactly as the sites tool lists it: sc-domain:example.com or https://example.com/.
+---
+- `feedpath`
+- string, required
+- The full URL of the sitemap to remove.
+---
+- `confirm`
+- boolean
+- Must be true for the removal to happen. Ask the person first.
+{% /table %}
+
+## Google Analytics
+
+**Answers:** How many visitors, from which campaigns and channels, and did they convert?
+
+Reads the Google Analytics 4 properties the service account has been added to, and refuses any other. With none added yet it still starts, and `access` says what to add.
+
+- **APIs:** Google Analytics Data API and Google Analytics Admin API. `sitesignals setup` turns them on; by hand, [enable both](https://console.cloud.google.com/flows/enableapi?apiid=analyticsdata.googleapis.com,analyticsadmin.googleapis.com) in the service account's Cloud project.
+- **Access:** in Google Analytics, Admin, Property access management, Add users: the service account's email, with the role **Viewer** ([Google's page](https://support.google.com/analytics/answer/9305788)). For every property it should read.
+- **Google's reference:** [the Data API](https://developers.google.com/analytics/devguides/reporting/data/v1), [its dimensions and metrics](https://developers.google.com/analytics/devguides/reporting/data/v1/api-schema), [quotas](https://developers.google.com/analytics/devguides/reporting/data/v1/quotas).
+
+Every tool but `ga4_properties` takes `property` (`properties/123456`, as `ga4_properties` lists it) and `fields`, and is one API method with that method's own request fields:
+
+{% table %}
+- Tool
+- What it does
+---
+- `ga4_properties`
+- The accounts and properties this deployment can read
+---
+- `ga4_run_report`
+- A report: metrics by dimensions, for date ranges, filtered, ordered, compared, paged
+---
+- `ga4_run_realtime_report`
+- The last 30 minutes (60 on a 360 property)
+---
+- `ga4_check_compatibility`
+- Which dimensions and metrics can go together in a report
+---
+- `ga4_metadata`
+- Every dimension and metric of the property, its custom ones included
+---
+- `ga4_key_events`
+- The events this property counts as key events, formerly conversions
+{% /table %}
+
+Dimension and metric names are the property's own and are sent as given: the agent finds them with `ga4_metadata`. Left out, `dateRanges` is the last 28 days to yesterday; nothing else is filled in.
+
+**Limits:** each report costs tokens from the property's quota (a standard property has 200,000 a day and 40,000 an hour, of which one Cloud project, so one deployment, can use 14,000 an hour; and 10 requests at once; [Google's table](https://developers.google.com/analytics/devguides/reporting/data/v1/quotas)); `returnPropertyQuota: true` shows what a report left. Google withholds rows with very few users when a report could identify someone (thresholds), and marks sampled data in the answer's metadata.
+
+**Left out:** pivot and batch reports (the same data as `ga4_run_report`), funnels (Google's v1alpha, which may change), the property's settings, audience exports, audience lists, recurring audience lists and report tasks (each creates something at Google), `chat` (another scope, and an answer rather than data), conversion events (replaced by key events), and Firebase links (for apps).
+
+Google has [its own Analytics MCP server](https://github.com/googleanalytics/google-analytics-mcp), which runs on your computer. This module exists so that one server, signed in once, has Search Console and Analytics side by side.
+
+### Google Analytics: every field
+
+#### ga4_properties
+
+It takes no fields.
+
+#### ga4_run_report
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `property`
+- string, required
+- The GA4 property, as ga4_properties lists it: properties/ and its number, for example properties/123456.
+---
+- `dimensions`
+- array
+- The dimensions, as objects: [{"name":"pagePath"},{"name":"sessionDefaultChannelGroup"}]. Names differ per property (custom dimensions too): ga4_metadata lists them, ga4_check_compatibility says which combine.
+---
+- `metrics`
+- array
+- The metrics, as objects: [{"name":"sessions"},{"name":"keyEvents"}]. ga4_metadata lists the names this property has.
+---
+- `dateRanges`
+- array
+- The periods: [{"startDate":"2026-11-01","endDate":"2026-11-30"}], dates as YYYY-MM-DD, NdaysAgo, yesterday or today; several give each row a dateRange. Left out, with no cohortSpec: [{"startDate":"28daysAgo","endDate":"yesterday"}].
+---
+- `dimensionFilter`
+- object
+- A FilterExpression on dimensions: {"filter":{"fieldName":"country","stringFilter":{"value":"Canada"}}}, or andGroup, orGroup, notExpression. Also inListFilter, numericFilter, betweenFilter, emptyFilter.
+---
+- `metricFilter`
+- object
+- A FilterExpression on metrics, applied after the rows are added up: {"filter":{"fieldName":"sessions","numericFilter":{"operation":"GREATER_THAN","value":{"int64Value":"10"}}}}.
+---
+- `offset`
+- integer or string
+- The first row to return, counted from 0, for paging. A whole number or a string of digits.
+---
+- `limit`
+- integer or string
+- How many rows to return: Google's default is 10,000, its most 250,000. A whole number or a string of digits. rowCount in the answer is the total.
+---
+- `metricAggregations`
+- array
+- Totals to add, as strings: TOTAL, MINIMUM, MAXIMUM, COUNT. They come back as rows whose dimension values are RESERVED_TOTAL and so on.
+---
+- `orderBys`
+- array
+- The order: [{"metric":{"metricName":"sessions"},"desc":true}] or [{"dimension":{"dimensionName":"date"}}].
+---
+- `currencyCode`
+- string
+- An ISO 4217 code such as USD. Left out: the property's currency.
+---
+- `cohortSpec`
+- object
+- A cohort report's cohorts, ranges and settings; the cohort dimension must then be in dimensions. With it, dateRanges is not filled in.
+---
+- `keepEmptyRows`
+- boolean
+- true also returns rows whose metrics are all 0.
+---
+- `returnPropertyQuota`
+- boolean
+- true adds propertyQuota to the answer: what is left of this property's quota after this request.
+---
+- `comparisons`
+- array
+- Comparisons, each {"name":…,"dimensionFilter":…} or {"comparison":"comparisons/…"} for a saved one; the comparison dimension says which row is which.
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example rowCount,rows(metricValues). Left out: everything.
+{% /table %}
+
+#### ga4_run_realtime_report
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `property`
+- string, required
+- The GA4 property, as ga4_properties lists it: properties/ and its number, for example properties/123456.
+---
+- `dimensions`
+- array
+- The dimensions, as objects: [{"name":"pagePath"},{"name":"sessionDefaultChannelGroup"}]. Names differ per property (custom dimensions too): ga4_metadata lists them, ga4_check_compatibility says which combine.
+---
+- `metrics`
+- array
+- The metrics, as objects: [{"name":"sessions"},{"name":"keyEvents"}]. ga4_metadata lists the names this property has.
+---
+- `dimensionFilter`
+- object
+- A FilterExpression on dimensions: {"filter":{"fieldName":"country","stringFilter":{"value":"Canada"}}}, or andGroup, orGroup, notExpression. Also inListFilter, numericFilter, betweenFilter, emptyFilter.
+---
+- `metricFilter`
+- object
+- A FilterExpression on metrics, applied after the rows are added up: {"filter":{"fieldName":"sessions","numericFilter":{"operation":"GREATER_THAN","value":{"int64Value":"10"}}}}.
+---
+- `limit`
+- integer or string
+- How many rows to return: Google's default is 10,000, its most 250,000. A whole number or a string of digits. rowCount in the answer is the total.
+---
+- `metricAggregations`
+- array
+- Totals to add, as strings: TOTAL, MINIMUM, MAXIMUM, COUNT. They come back as rows whose dimension values are RESERVED_TOTAL and so on.
+---
+- `orderBys`
+- array
+- The order: [{"metric":{"metricName":"sessions"},"desc":true}] or [{"dimension":{"dimensionName":"date"}}].
+---
+- `returnPropertyQuota`
+- boolean
+- true adds propertyQuota to the answer: what is left of this property's quota after this request.
+---
+- `minuteRanges`
+- array
+- The minutes to read: [{"startMinutesAgo":29,"endMinutesAgo":0}]. Left out: the last 30 minutes. A standard property reaches back 30 minutes, a 360 property 60.
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example rowCount,rows(metricValues). Left out: everything.
+{% /table %}
+
+#### ga4_check_compatibility
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `property`
+- string, required
+- The GA4 property, as ga4_properties lists it: properties/ and its number, for example properties/123456.
+---
+- `dimensions`
+- array
+- The dimensions, as objects: [{"name":"pagePath"},{"name":"sessionDefaultChannelGroup"}]. Names differ per property (custom dimensions too): ga4_metadata lists them, ga4_check_compatibility says which combine.
+---
+- `metrics`
+- array
+- The metrics, as objects: [{"name":"sessions"},{"name":"keyEvents"}]. ga4_metadata lists the names this property has.
+---
+- `dimensionFilter`
+- object
+- A FilterExpression on dimensions: {"filter":{"fieldName":"country","stringFilter":{"value":"Canada"}}}, or andGroup, orGroup, notExpression. Also inListFilter, numericFilter, betweenFilter, emptyFilter.
+---
+- `metricFilter`
+- object
+- A FilterExpression on metrics, applied after the rows are added up: {"filter":{"fieldName":"sessions","numericFilter":{"operation":"GREATER_THAN","value":{"int64Value":"10"}}}}.
+---
+- `compatibilityFilter`
+- string
+- COMPATIBLE or INCOMPATIBLE: only the dimensions and metrics with that compatibility come back.
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example rowCount,rows(metricValues). Left out: everything.
+{% /table %}
+
+#### ga4_metadata
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `property`
+- string, required
+- The GA4 property, as ga4_properties lists it: properties/ and its number, for example properties/123456.
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example rowCount,rows(metricValues). Left out: everything.
+{% /table %}
+
+#### ga4_key_events
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `property`
+- string, required
+- The GA4 property, as ga4_properties lists it: properties/ and its number, for example properties/123456.
+---
+- `pageSize`
+- integer
+- At most this many on a page: Google's default is 50, its most 200.
+---
+- `pageToken`
+- string
+- The nextPageToken of the page before, for the next one.
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example rowCount,rows(metricValues). Left out: everything.
+{% /table %}
+
+## Email (Gmail Postmaster Tools)
+
+**Answers:** Is Gmail treating our email as spam?
+
+How Gmail sees the mail a domain sends, from [Gmail Postmaster Tools](https://postmaster.google.com/): the share of it that people report as spam, whether it passes SPF, DKIM and DMARC, delivery errors, and whether the domain meets Google's [email sender guidelines](https://support.google.com/a/answer/81126). It reads the sending domains in the service account's own Postmaster Tools list, and refuses any other. With none added yet it still starts, and `access` says what to run.
+
+- **APIs:** Gmail Postmaster Tools API. `sitesignals setup` turns it on; by hand, [enable it](https://console.cloud.google.com/flows/enableapi?apiid=gmailpostmastertools.googleapis.com) in the service account's Cloud project.
+- **Access:** `sitesignals setup --domain example.com` (or `--postmaster-domain mail.example.com` when mail is sent from another domain): the service account adds the domain to its own list and verifies it, through a DNS TXT record, or with none when it has already verified that domain for Search Console. Adding the service account as a user in Postmaster Tools was not enough when tried: the API still listed no domain.
+- **Google's reference:** [the Postmaster Tools API](https://developers.google.com/workspace/gmail/postmaster/reference/rest) and [its setup guide](https://developers.google.com/workspace/gmail/postmaster/guides/setup).
+
+{% table %}
+- Tool
+- What it does
+---
+- `postmaster_domains`
+- The sending domains this deployment can read, with each one's permission and verification state
+---
+- `postmaster_query_stats`
+- Daily or overall numbers for a domain: spam rate, authentication, TLS, delivery errors, feedback loops
+---
+- `postmaster_compliance_status`
+- Whether the domain meets each of Google's sender requirements: `COMPLIANT` or `NEEDS_WORK`
+{% /table %}
+
+The last two take `domain` (`domains/example.com`, as `postmaster_domains` lists it) and `fields`. `postmaster_query_stats` takes the API's own request fields, `metricDefinitions`, `timeQuery`, `aggregationGranularity`, `pageSize` and `pageToken`, sent as given; left out, `timeQuery` is the last 30 days, and nothing else is filled in. A rate comes back as a fraction: 0.001 is 0.10%. Google's own line for the spam rate is to stay below 0.10% and never reach 0.30%.
+
+**Limits:** Google has numbers only for a domain that sends Gmail users a steady volume of mail; for others the answer is empty, or "not found" for the compliance status. This version of the API (v2) has no domain or IP reputation; v1, which had, is gone. Adding and verifying a domain is marked Developer Preview by Google and may change.
+
+### Email (Gmail Postmaster Tools): every field
+
+#### postmaster_domains
+
+It takes no fields.
+
+#### postmaster_query_stats
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `domain`
+- string, required
+- The sending domain, as postmaster_domains lists it: domains/ and the domain, for example domains/example.com.
+---
+- `metricDefinitions`
+- array
+- Required by Google. The metrics, each {"name": your own label for it in the answer, "baseMetric": {"standardMetric": "SPAM_RATE"}, "filter": "auth_type = "dkim""}; filter only where the metric takes one.
+---
+- `timeQuery`
+- object
+- The days: {"dateRanges":{"dateRanges":[{"start":{"year":2026,"month":11,"day":1},"end":{"year":2026,"month":11,"day":30}}]}}, both ends included, or {"dateList":{"dates":[{"year":2026,"month":11,"day":1}]}}. Left out: the last 30 days.
+---
+- `aggregationGranularity`
+- string
+- DAILY, a row per day (Google's default), or OVERALL, one row for the whole period.
+---
+- `pageSize`
+- integer
+- At most this many rows on a page: Google's default is 10, its most 200. A daily month of one metric is about 30 rows.
+---
+- `pageToken`
+- string
+- The nextPageToken of the page before, for the next one.
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example domainStats(metric,date,value). Left out: everything.
+{% /table %}
+
+#### postmaster_compliance_status
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `domain`
+- string, required
+- The sending domain, as postmaster_domains lists it: domains/ and the domain, for example domains/example.com.
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example complianceData(rowData). Left out: everything.
+{% /table %}
+
+## Real-user speed (CrUX)
+
+**Answers:** Is our site fast for real users, and what slows it?
+
+Chrome's real-user data (the Chrome UX Report): what people using Chrome actually experienced on a page or a whole site, as Core Web Vitals. It is public data, so it takes any origin or URL, a competitor's included. It is on when the API key below is set, and cannot work without it.
+
+- **APIs:** Chrome UX Report API, in the same Cloud project. `sitesignals setup` turns it on and makes the key.
+- **Access:** none to add: the data is public. The key only identifies the project.
+- **Google's reference:** [the CrUX API](https://developer.chrome.com/docs/crux/api) and [the History API](https://developer.chrome.com/docs/crux/history-api).
+
+{% table %}
+- Tool
+- What it does
+---
+- `crux_query`
+- One origin or URL over the last 28 days: each metric's 75th percentile and its good, needs-improvement and poor shares, by device and connection if asked
+---
+- `crux_history`
+- The same week by week, for up to 40 weeks
+{% /table %}
+
+Both take `origin` or `url` (one of the two), `formFactor`, `metrics` and `fields`; `crux_query` also takes `effectiveConnectionType`, and `crux_history` `collectionPeriodCount`. Values are sent as given, so a metric Chrome adds works at once.
+
+**Limits:** 150 queries a minute per Cloud project. Google has data only for pages and sites with enough Chrome traffic; for others it answers "not found", and the whole origin often has data where one page does not.
+
+### Real-user speed (CrUX): every field
+
+#### crux_query
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `origin`
+- string
+- A whole site, as scheme and host: https://example.com. Give this or url, not both. An origin has data more often than a single page.
+---
+- `url`
+- string
+- One page: https://example.com/pricing. Give this or origin, not both. Google matches it after removing the query and the fragment.
+---
+- `formFactor`
+- string
+- PHONE, DESKTOP or TABLET. Left out: all devices together, with form_factors saying how they split. Sent as given.
+---
+- `metrics`
+- array
+- Which metrics to return, by Chrome's names: largest_contentful_paint, interaction_to_next_paint, cumulative_layout_shift, first_contentful_paint, experimental_time_to_first_byte, round_trip_time, form_factors, navigation_types, and the LCP parts (largest_contentful_paint_resource_type, largest_contentful_paint_image_time_to_first_byte, …_resource_load_delay, …_resource_load_duration, …_element_render_delay). Left out: every metric there is data for. Sent as given; Chrome adds metrics over time.
+---
+- `effectiveConnectionType`
+- string
+- The network: offline, slow-2G, 2G, 3G or 4G. Left out: all connections together. Sent as given.
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example record(metrics). Left out: everything.
+{% /table %}
+
+#### crux_history
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `origin`
+- string
+- A whole site, as scheme and host: https://example.com. Give this or url, not both. An origin has data more often than a single page.
+---
+- `url`
+- string
+- One page: https://example.com/pricing. Give this or origin, not both. Google matches it after removing the query and the fragment.
+---
+- `formFactor`
+- string
+- PHONE, DESKTOP or TABLET. Left out: all devices together, with form_factors saying how they split. Sent as given.
+---
+- `metrics`
+- array
+- Which metrics to return, by Chrome's names: largest_contentful_paint, interaction_to_next_paint, cumulative_layout_shift, first_contentful_paint, experimental_time_to_first_byte, round_trip_time, form_factors, navigation_types, and the LCP parts (largest_contentful_paint_resource_type, largest_contentful_paint_image_time_to_first_byte, …_resource_load_delay, …_resource_load_duration, …_element_render_delay). Left out: every metric there is data for. Sent as given; Chrome adds metrics over time.
+---
+- `collectionPeriodCount`
+- integer
+- How many weekly periods to return, each covering the 28 days before it: Google takes 1 to 40, and its default is 25.
+---
+- `fields`
+- string
+- Google's partial-response selector: only these fields of the answer come back, for example record(metrics). Left out: everything.
+{% /table %}
+
+## PageSpeed (Lighthouse)
+
+**Answers:** Is our site fast for real users, and what slows it?
+
+Runs Lighthouse on any URL through Google's PageSpeed Insights, as the [PageSpeed Insights page](https://pagespeed.web.dev/) does: public, so any site.
+
+- **APIs:** PageSpeed Insights API, in the service account's Cloud project. `sitesignals setup` turns it on.
+- **Access:** none to add, and no API key. It signs in as the service account, and a run counts against that Cloud project's quota.
+- **Google's reference:** [the PageSpeed Insights API](https://developers.google.com/speed/docs/insights/v5/get-started).
+
+{% table %}
+- Tool
+- What it does
+---
+- `pagespeed_run`
+- One Lighthouse run: category scores, lab metrics, each audit's verdict and estimated savings, and Chrome's real-user data for the page and its origin when Google has it
+{% /table %}
+
+It takes `url`, `strategy` (`MOBILE` or `DESKTOP`), `category` (one or a list: `PERFORMANCE`, `ACCESSIBILITY`, `BEST_PRACTICES`, `SEO`, `AGENTIC_BROWSING`), `locale` and Google's other fields, sent as given.
+
+**The one answer this project trims by default.** Google's full answer is about 800 kilobytes (screenshots, every audit's details), more than a client takes from one tool call, and Google's own selector cannot reach inside an audit. So when `fields` is left out, the tool keeps the compact part of the answer: the real-user data, each category's score, and each audit's title, score, displayed value and `metricSavings`, Lighthouse's estimate of what fixing it would save. Nothing is renamed or added. `details`, the tool's one argument that is not Google's, names audits whose details are kept too: the files or requests behind a verdict. `fields: "*"` returns everything, and any other selector is sent to Google as given.
+
+**Limits:** a run takes 10 to 60 seconds. Google plans to stop including the real-user data in this answer; `crux` is the lasting source for it.
+
+### PageSpeed (Lighthouse): every field
+
+#### pagespeed_run
+
+{% table %}
+- Field
+- Type
+- What it is
+---
+- `url`
+- string, required
+- The page to run Lighthouse on, as a full URL. Any site: the data is public.
+---
+- `strategy`
+- string
+- MOBILE or DESKTOP. Left out, Google decides (its definition says DESKTOP). Sent as given.
+---
+- `category`
+- string or array
+- One Lighthouse category or a list: PERFORMANCE, ACCESSIBILITY, BEST_PRACTICES, SEO, AGENTIC_BROWSING (PWA is deprecated since Lighthouse 12). Left out: PERFORMANCE only. Sent as given.
+---
+- `locale`
+- string
+- The language of the titles and display values, such as en or fr-CA.
+---
+- `utm_campaign`
+- string
+- Campaign name for Google's analytics of the API. Rarely needed.
+---
+- `utm_source`
+- string
+- Campaign source for Google's analytics of the API. Rarely needed.
+---
+- `captchaToken`
+- string
+- A captcha token, when Google asks for one. Rarely needed.
+---
+- `details`
+- array
+- Audit ids whose details to keep in the compact answer: the files, requests or elements behind the verdict, such as ["render-blocking-insight","unused-javascript"]. The ids are the keys of audits in an earlier answer. Not with fields.
+---
+- `fields`
+- string
+- Left out, the answer is compact: the field data, each category's score, and each audit's id, title, score, scoreDisplayMode, displayValue, numericValue, numericUnit, metricSavings. "*" returns everything Google sends, about 800 kilobytes with screenshots and every audit's details. Any other value is sent to Google as its partial-response selector, such as id,lighthouseResult/categories; Google refuses one that reaches inside an audit.
+{% /table %}

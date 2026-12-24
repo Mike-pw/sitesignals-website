@@ -1,5 +1,13 @@
 {
-  "name": "My new site",
-  "setup": true,
-  "nav": [{ "label": "Home", "href": "/" }]
+  "name": "sitesignals",
+  "setup": false,
+  "nav": [
+    { "label": "Home", "href": "/" },
+    { "label": "Get started", "href": "/get-started/" },
+    { "label": "Connect", "href": "/connect/" },
+    { "label": "Capabilities", "href": "/capabilities/" },
+    { "label": "Security", "href": "/security/" },
+    { "label": "FAQ", "href": "/faq/" }
+  ],
+  "footer": "Open source under the MIT license. Not affiliated with or endorsed by Google."
 }
