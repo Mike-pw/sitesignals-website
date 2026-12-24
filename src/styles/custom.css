@@ -21,6 +21,7 @@
   --accent-ink: #b83200; /* links. 6:1 on the page, 5:1 on the metal grey */
   --accent-soft: #fff0e8; /* a pale wash of the orange */
   --font-heading: var(--font); /* headings in the same system typeface as the text */
+  --measure: 48rem; /* a column of text: a little wider than Carapace's 44rem, about 85 letters a line */
 }
 
 /* The same colours for a visitor whose device is set to dark. Change a colour above, and change it here too. */
@@ -52,15 +53,21 @@ h4 {
   font-weight: 600;
 }
 
-/* The orange dot after the site's name. */
-.brand::after {
-  content: '';
-  display: inline-block;
-  width: 0.42em;
-  height: 0.42em;
-  margin-left: 0.15em;
-  border-radius: 50%;
-  background: var(--accent);
+/* The logo beside the site's name (src/layouts/Site.astro): a line in the name's colour, ending in the orange dot. */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.brand-mark {
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+}
+
+.brand-dot {
+  fill: var(--accent);
 }
 
 /* A band's first heading sits at the top of the band, not 2.2em below it. */
@@ -126,7 +133,7 @@ td:last-child {
   display: none;
 }
 
-@media (min-width: 82rem) {
+@media (min-width: 86rem) {
   .prose > aside:has(a[href^='#']) {
     float: right;
     position: sticky;
