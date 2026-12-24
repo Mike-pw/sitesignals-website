@@ -4,7 +4,7 @@ Notes for the next agent. What the site is for, anything the owner asked for tha
 
 ## What it is
 
-The website for [sitesignals](https://github.com/Performant-Web/sitesignals), an open-source MCP server that lets an AI agent read a site's Google data. It will replace the hand-built site at sitesignals.app. The owner is Mike (Performant). No scripts, no forms, nothing interactive.
+The website for [sitesignals](https://github.com/Performant-Web/sitesignals), an open-source MCP server that lets an AI agent read a site's Google data. It is served at sitesignals.app, where it replaced the hand-built site on 2026-12-24. The owner is Mike (Performant). No scripts, no forms, nothing interactive.
 
 ## Where the words come from
 
@@ -26,19 +26,16 @@ The website for [sitesignals](https://github.com/Performant-Web/sitesignals), an
 
 ## Design
 
-Colours are the old site's (`site/static/style.css` in the sitesignals repo), set in `src/styles/custom.css`, with the table rules. Headings use the system typeface. The text column is 48rem wide (Carapace's is 44rem): Mike asked for slightly wider, and no more, so prose lines stay readable. Check any table change at more than one window width: a rule that lets every cell break anywhere collapses the narrow columns.
+Colours are the old site's (`site/static/style.css` in the sitesignals repo), set in `src/styles/custom.css`. Headings use the system typeface. The text column is 48rem wide (Carapace's is 44rem): Mike asked for slightly wider, and no more, so prose lines stay readable. The gap at the top of a band and the sideways scroll of a table on a phone are Carapace's own since 0.1.4, and this site's patches for them were removed. One table guard stays in `custom.css`: 0.1.4 lets code in any cell break anywhere, which squeezed the first column's names to a few letters, so names keep their words whole here. Remove the guard once Carapace fixes that, and look at the tables at more than one window width when you do.
 
-## Files outside the site's own folders
+## The frame, the icon and the site's address
 
-`src/layouts/Site.astro` is this site's (Mike and the Carapace agent, 2026-12-24): keep the setup box and the favicon line, and add only to the `head`, `brand` and `footer` slots. The `brand` slot holds the logo: a rising line that ends in the orange dot (Mike's pick, 2026-12-24), styled by `.brand-lockup`, `.brand-mark` and `.brand-dot` in `custom.css`. Carapace is getting its own sitemap, `robots.txt`, canonical link and share tags, so don't add those here.
-
-`public/favicon.svg` is the same logo on a dark tile, in place of Carapace's icon. If a Carapace update puts its own icon back, restore this one from git.
-
-`public/sitemap.xml` and `public/llms.txt` were added at Mike's request. Both use `https://sitesignals.app` addresses and list the pages by hand: add a page, add it to both. If a Carapace update removes them, put them back. `public/robots.txt` is Carapace's and does not name the sitemap.
+- `src/layouts/Site.astro` fills the `brand` slot with the logo: a rising line that ends in the orange dot (Mike's pick, 2026-12-24), styled by `.brand-lockup`, `.brand-mark` and `.brand-dot` in `custom.css`. It is drawn in the page, not loaded as a file, so the line takes the name's colour in light and dark.
+- `public/favicon.svg` is the same logo on a dark tile, in place of Carapace's icon. If a Carapace update puts its own icon back, restore this one from git.
+- `content/site.json` has `"url": "https://sitesignals.app"`, where the site is served. With it the build writes the sitemap, `robots.txt`, `llms.txt`, the canonical link, the share tags, a share image per page and the structured data. Don't add any of those by hand.
 
 ## Still open
 
-- Geist and the share image (`card.png`) from the old site are not here. The share image would need redrawing with the new logo.
-- Not built: structured data, plain-text Capabilities, a share image tag, the changelog.
-- The narrow-screen table layout (rows stacked under 40rem), the sidebar below 86rem and the light colours have not been looked at in a browser.
-- sitesignals.app still points at the old site. Moving the domain is Mike's.
+- Geist from the old site is not here; it could go in `src/assets/` now.
+- Not built: the changelog page (it waits for the first GitHub release).
+- Carapace is at 0.1.4 (`.carapace-version`, and its own files were brought up from the starter on 2026-12-24).

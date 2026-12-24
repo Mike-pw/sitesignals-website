@@ -70,50 +70,19 @@ h4 {
   fill: var(--accent);
 }
 
-/* A band's first heading sits at the top of the band, not 2.2em below it. */
-.section > h2:first-child {
-  margin-top: 0;
+/*
+ * Tables. Carapace 0.1.4 lets code and links in any cell break anywhere. In a table whose first
+ * column is short names in code and whose last is sentences, that squeezes the names down to
+ * a few letters each (118 of 152 on Capabilities). So names keep their words whole, and only
+ * the last column, the one with sentences, may break a long word. Remove both rules when
+ * Carapace no longer breaks the first column.
+ */
+td:not(:last-child) :is(code, a) {
+  overflow-wrap: normal;
 }
 
-/*
- * A table never runs wider than the page. Only its last column, the one with sentences, may
- * break a long word. The others keep their words whole: letting every cell break anywhere
- * squeezes the narrow columns down to a few letters.
- */
 td:last-child {
   overflow-wrap: anywhere;
-}
-
-/* On a phone there is no room for columns: each row becomes a short stack, its first cell in bold. */
-@media (max-width: 40rem) {
-  table,
-  tbody,
-  tr,
-  td {
-    display: block;
-  }
-
-  thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  tr {
-    padding: 0.65rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-
-  td {
-    padding: 0.1rem 0;
-    border: 0;
-  }
-
-  td:first-child {
-    font-weight: 600;
-  }
 }
 
 /*
@@ -178,22 +147,25 @@ td:last-child {
   }
 }
 
-/*
- * The part being read: an orange bar, a pale orange wash, and the link's own colour in bold.
- * Rules of their own: a browser that does not know :target-current drops only these.
- */
-.prose > aside:has(a[href^='#']) a:target-current {
-  border-left-color: var(--accent);
-  border-radius: 0 6px 6px 0;
-  background: var(--accent-soft);
-  box-shadow: inset 2px 0 0 var(--accent);
-  color: var(--accent-ink);
-  font-weight: 700;
-}
+/* Only where the list is the sidebar: in the short list under the intro there is nothing to follow. */
+@media (min-width: 86rem) {
+  /*
+   * The part being read: an orange bar, a pale orange wash, and the link's own colour in bold.
+   * Rules of their own: a browser that does not know :target-current drops only these.
+   */
+  .prose > aside:has(a[href^='#']) a:target-current {
+    border-left-color: var(--accent);
+    border-radius: 0 6px 6px 0;
+    background: var(--accent-soft);
+    box-shadow: inset 2px 0 0 var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
 
-/* The product a marked tool belongs to. */
-.prose > aside:has(a[href^='#']) li:has(> ul a:target-current) > a {
-  border-left-color: var(--accent);
-  color: var(--ink);
-  font-weight: 700;
+  /* The product a marked tool belongs to. */
+  .prose > aside:has(a[href^='#']) li:has(> ul a:target-current) > a {
+    border-left-color: var(--accent);
+    color: var(--ink);
+    font-weight: 700;
+  }
 }
