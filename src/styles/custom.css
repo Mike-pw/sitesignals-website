@@ -71,6 +71,21 @@ h4 {
 }
 
 /*
+ * Tables. Carapace 0.1.4 lets code and links in any cell break anywhere. In a table whose first
+ * column is short names in code and whose last is sentences, that squeezes the names down to
+ * a few letters each (118 of 152 on Capabilities). So names keep their words whole, and only
+ * the last column, the one with sentences, may break a long word. Remove both rules when
+ * Carapace no longer breaks the first column.
+ */
+td:not(:last-child) :is(code, a) {
+  overflow-wrap: normal;
+}
+
+td:last-child {
+  overflow-wrap: anywhere;
+}
+
+/*
  * "On this page": an aside block whose links all point at headings on the same page.
  * On a narrow screen it is a short list under the intro. On a wide one it sits in the right
  * margin and stays in view while the page scrolls. No script: where the browser can do it

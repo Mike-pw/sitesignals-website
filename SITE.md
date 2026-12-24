@@ -26,7 +26,7 @@ The website for [sitesignals](https://github.com/Performant-Web/sitesignals), an
 
 ## Design
 
-Colours are the old site's (`site/static/style.css` in the sitesignals repo), set in `src/styles/custom.css`. Headings use the system typeface. The text column is 48rem wide (Carapace's is 44rem): Mike asked for slightly wider, and no more, so prose lines stay readable. Tables and the gap at the top of a band are Carapace's own since 0.1.4; this site's two patches for them were removed. Look at any table change at more than one window width.
+Colours are the old site's (`site/static/style.css` in the sitesignals repo), set in `src/styles/custom.css`. Headings use the system typeface. The text column is 48rem wide (Carapace's is 44rem): Mike asked for slightly wider, and no more, so prose lines stay readable. The gap at the top of a band and the sideways scroll of a table on a phone are Carapace's own since 0.1.4, and this site's patches for them were removed. One table guard stays in `custom.css`: 0.1.4 lets code in any cell break anywhere, which squeezed the first column's names to a few letters, so names keep their words whole here. Remove the guard once Carapace fixes that, and look at the tables at more than one window width when you do.
 
 ## The frame, the icon and the site's address
 
