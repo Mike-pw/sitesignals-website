@@ -21,6 +21,7 @@
   --accent-ink: #b83200; /* links. 6:1 on the page, 5:1 on the metal grey */
   --accent-soft: #fff0e8; /* a pale wash of the orange */
   --font-heading: var(--font); /* headings in the same system typeface as the text */
+  --measure: 48rem; /* a column of text: a little wider than Carapace's 44rem, about 85 letters a line */
 }
 
 /* The same colours for a visitor whose device is set to dark. Change a colour above, and change it here too. */
@@ -52,15 +53,21 @@ h4 {
   font-weight: 600;
 }
 
-/* The orange dot after the site's name. */
-.brand::after {
-  content: '';
-  display: inline-block;
-  width: 0.42em;
-  height: 0.42em;
-  margin-left: 0.15em;
-  border-radius: 50%;
-  background: var(--accent);
+/* The logo beside the site's name (src/layouts/Site.astro): a line in the name's colour, ending in the orange dot. */
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.brand-mark {
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+}
+
+.brand-dot {
+  fill: var(--accent);
 }
 
 /* A band's first heading sits at the top of the band, not 2.2em below it. */
@@ -107,4 +114,73 @@ td:last-child {
   td:first-child {
     font-weight: 600;
   }
+}
+
+/*
+ * "On this page": an aside block whose links all point at headings on the same page.
+ * On a narrow screen it is a short list under the intro. On a wide one it sits in the right
+ * margin and stays in view while the page scrolls. No script: where the browser can do it
+ * (scroll-target-group, Chrome and Edge 140 on), the link for the part being read is marked.
+ */
+.prose > aside:has(a[href^='#']) {
+  border-left: 0;
+  padding: 0;
+  color: var(--text);
+  scroll-target-group: auto;
+}
+
+.prose > aside:has(a[href^='#']) ul ul {
+  display: none;
+}
+
+@media (min-width: 86rem) {
+  .prose > aside:has(a[href^='#']) {
+    float: right;
+    position: sticky;
+    top: 5.5rem;
+    width: 15rem;
+    max-height: calc(100vh - 7rem);
+    margin: 0 -18rem 0 0;
+    overflow-y: auto;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+
+  .prose > aside:has(a[href^='#']) ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .prose > aside:has(a[href^='#']) ul ul {
+    display: block;
+    margin: 0.25rem 0 0.5rem;
+  }
+
+  .prose > aside:has(a[href^='#']) li {
+    margin: 0;
+  }
+
+  .prose > aside:has(a[href^='#']) a {
+    display: block;
+    padding: 0.2rem 0 0.2rem 0.75rem;
+    border-left: 2px solid var(--line);
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .prose > aside:has(a[href^='#']) ul ul a {
+    padding-left: 1.5rem;
+  }
+
+  .prose > aside:has(a[href^='#']) a:hover {
+    color: var(--text);
+  }
+}
+
+/* A rule of its own: a browser that does not know :target-current drops only this. */
+.prose > aside a:target-current {
+  border-left-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
 }
