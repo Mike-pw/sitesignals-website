@@ -182,7 +182,7 @@ td:last-child {
  * The part being read: an orange bar, a pale orange wash, and the link's own colour in bold.
  * Rules of their own: a browser that does not know :target-current drops only these.
  */
-.prose > aside a:target-current {
+.prose > aside:has(a[href^='#']) a:target-current {
   border-left-color: var(--accent);
   border-radius: 0 6px 6px 0;
   background: var(--accent-soft);
@@ -192,7 +192,7 @@ td:last-child {
 }
 
 /* The product a marked tool belongs to. */
-.prose > aside li:has(> ul a:target-current) > a {
+.prose > aside:has(a[href^='#']) li:has(> ul a:target-current) > a {
   border-left-color: var(--accent);
   color: var(--ink);
   font-weight: 700;
